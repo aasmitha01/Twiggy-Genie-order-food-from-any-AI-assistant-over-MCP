@@ -14,6 +14,17 @@ from app.mcp_server import mcp
 from app.models import User
 
 Base.metadata.create_all(bind=engine)
+from app.database import SessionLocal
+from app.models import Restaurant
+from app.seed import seed_database
+
+_db = SessionLocal()
+try:
+    if _db.query(Restaurant).count() == 0:
+        seed_database()
+finally:
+    _db.close()
+
 
 # Serve FastMCP cleanly at /mcp (instead of /mcp/mcp)
 mcp.settings.streamable_http_path = "/"
