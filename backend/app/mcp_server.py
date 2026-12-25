@@ -1,17 +1,16 @@
 from typing import Optional
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from app.database import SessionLocal
 from app.models import User
 from app import services
 
-mcp = FastMCP("Twiggy Genie MCP Server")
-
-
-def _get_user_by_token(db, token: str):
-    if not token:
-        return None
-    clean = token.replace("Bearer ", "").strip()
-    return db.query(User).filter(User.token == clean).first()
+mcp = FastMCP(
+    "Twiggy Genie MCP Server",
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=False,
+    ),
+)
 
 
 @mcp.tool()
