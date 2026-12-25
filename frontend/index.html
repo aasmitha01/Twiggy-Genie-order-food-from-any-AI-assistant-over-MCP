@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twiggy Genie — Curated Food Ordering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-linen: #F4EFE6;
+      --bg-ivory: #FBF8F3;
+      --bg-sand: #ECE4D7;
+      --forest: #233529;
+      --forest-hover: #1A281F;
+      --sage: #4B5F52;
+      --caramel: #B86B35;
+      --border: #E2D9C8;
+      --text-dark: #1E2520;
+      --text-muted: #6A6356;
+      --danger: #9B3B2E;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-linen);
+      color: var(--text-dark);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Main Chat Area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--bg-ivory);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--forest);
+      color: var(--bg-ivory);
+      display: grid;
+      place-items: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 17px;
+    }
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--forest);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-select, .pill-input {
+      background: var(--bg-linen);
+      border: 1px solid var(--border);
+      color: var(--text-dark);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      outline: none;
+    }
+    .pill-input { width: 96px; }
+
+    .btn {
+      background: var(--forest);
+      color: var(--bg-ivory);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: var(--forest-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent;
+      color: var(--forest);
+      border: 1px solid var(--forest);
+    }
+    .btn-outline:hover { background: var(--bg-sand); }
+    .btn-caramel { background: var(--caramel); }
+    .btn-caramel:hover { background: #9A582A; }
+
+    .token-badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #E4ECE6;
+      color: var(--forest);
+      font-weight: 500;
+    }
+
+    /* Chat feed */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .welcome-card {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 680px;
+      margin: 8px auto 0;
+      text-align: center;
+    }
+    .welcome-card h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      margin: 0 0 8px;
+      color: var(--forest);
+    }
+    .welcome-card p {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .chip {
+      background: var(--bg-linen);
+      border: 1px solid var(--border);
+      color: var(--forest);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover {
+      background: var(--forest);
+      color: var(--bg-ivory);
+      border-color: var(--forest);
+    }
+
+    .msg {
+      max-width: 78%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--forest);
+      color: var(--bg-ivory);
+      border-bottom-right-radius: 4px;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--bg-ivory);
+      border: 1px solid var(--border);
+      color: var(--text-dark);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sage);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .msg.user .msg-meta { color: #C5D4CA; }
+
+    details.trace {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    details.trace summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--caramel);
+      font-weight: 500;
+      user-select: none;
+    }
+    details.trace pre {
+      background: var(--bg-linen);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      overflow-x: auto;
+      max-height: 220px;
+      margin: 8px 0 0;
+      color: var(--text-dark);
+    }
+
+    /* Composer */
+    .composer {
+      padding: 16px 24px 20px;
+      background: var(--bg-ivory);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .composer input {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-linen);
+      color: var(--text-dark);
+      font-size: 14px;
+      outline: none;
+    }
+    .composer input:focus { border-color: var(--forest); }
+
+    /* Cart Sidebar */
+    .sidebar {
+      width: 340px;
+      background: var(--bg-ivory);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .sidebar h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--forest);
+      margin: 0 0 4px;
+    }
+    .sidebar-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cart-empty {
+      background: var(--bg-linen);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .cart-item {
+      background: var(--bg-linen);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--forest);
+    }
+    .cart-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .cart-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--forest);
+    }
+    .preview-box {
+      background: #E9EFEA;
+      border: 1px solid #C6D5CA;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--forest);
+      line-height: 1.45;
+    }
+    .order-success {
+      background: var(--forest);
+      color: var(--bg-ivory);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 820px) {
+      body { flex-direction: column; height: auto; overflow: auto; }
+      .sidebar { width: 100%; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="main">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">T</div>
+        <div>
+          <div class="brand-title">Twiggy Genie</div>
+        </div>
+      </div>
+
+      <div class="profile-bar">
+        <select id="diet" class="pill-select" title="Diet">
+          <option value="veg">Veg</option>
+          <option value="jain">Jain</option>
+          <option value="eggetarian">Eggetarian</option>
+          <option value="nonveg">Non-Veg</option>
+        </select>
+        <select id="city" class="pill-select" title="City">
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Chennai">Chennai</option>
+          <option value="Pune">Pune</option>
+        </select>
+        <input id="allergens" class="pill-input" placeholder="peanut" title="Comma-separated allergens" value="peanut" />
+        <input id="budget" class="pill-input" type="number" style="width:74px" value="500" title="Budget ₹" />
+        <button class="btn" onclick="createSession()">Start Session</button>
+        <button class="btn btn-outline" type="button" onclick="createGroupOrder()">Group Order</button>
+        <span id="tokenBadge" class="token-badge" style="display:none;">Connected</span>
+      </div>
+    </div>
+
+    <div class="chat-scroll" id="chatFeed">
+      <div class="welcome-card" id="welcomeCard">
+        <h1>Order Well, Effortlessly</h1>
+        <p>Tell Genie what you're craving. Every dish is filtered against your diet, allergens, and budget directly.</p>
+        <div class="quick-chips">
+          <button class="chip" onclick="sendQuick('Suggest something spicy and veg under 300')">Spicy veg under ₹300</button>
+          <button class="chip" onclick="sendQuick('Show me top rated South Indian restaurants')">Top South Indian spots</button>
+          <button class="chip" onclick="sendQuick('Add Kadai Paneer to my cart')">Add Kadai Paneer</button>
+          <button class="chip" onclick="sendQuick('Preview my order')">Preview my order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <input id="msgInput" placeholder="Ask Genie… e.g. 'Order something spicy under ₹300, no peanuts'" onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="btn" id="sendBtn" onclick="sendMessage()">Send</button>
+      <button id="mic-btn" type="button" title="Speak your order" style="padding:8px 12px;border-radius:8px;border:1px solid #d4c5b2;background:#f7f2ea;cursor:pointer;">
+        🎤
+      </button>
+      <button id="voice-toggle" type="button" title="Toggle voice replies" style="padding:8px 12px;border-radius:8px;border:1px solid #d4c5b2;background:#f7f2ea;cursor:pointer;">
+        🔊 On
+      </button>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <h2>Your Cart</h2>
+
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">Start a session and add dishes to see them here.</div>
+    </div>
+        <div id="groupPanel" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-family:'Playfair Display',serif; color:var(--forest); font-size:16px;">Group Order <span id="groupCodeLabel" style="font-family:Inter,sans-serif; font-size:11px; color:var(--caramel);"></span></strong>
+        <button class="btn btn-outline" type="button" style="padding:4px 10px; font-size:11px;" onclick="copyGroupLink()">Copy Link</button>
+      </div>
+      <div id="groupItems" style="display:flex; flex-direction:column; gap:6px; max-height:140px; overflow-y:auto; margin-bottom:8px;"></div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <input id="grpMember" class="pill-input" style="width:100%;" placeholder="Your name (e.g. Riya)" />
+        <input id="grpDish" class="pill-input" style="width:100%;" placeholder="Dish name (e.g. Veg Biryani)" />
+        <div style="display:flex; gap:6px;">
+          <input id="grpPrice" class="pill-input" type="number" style="flex:1;" placeholder="Price ₹" />
+          <input id="grpQty" class="pill-input" type="number" style="width:60px;" value="1" min="1" />
+        </div>
+        <button class="btn btn-caramel" type="button" style="padding:6px 12px; font-size:12px;" onclick="addGroupItem()">+ Add to Group</button>
+        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; color:var(--forest); margin-top:4px;">
+          <span>Group Total</span>
+          <span id="groupTotal">₹0</span>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="cart-footer">
+      <div class="total-row">
+        <span>Total</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <div id="previewArea"></div>
+      <button class="btn btn-outline" onclick="refreshCart()">Refresh Cart</button>
+      <button class="btn btn-caramel" id="previewBtn" onclick="previewOrder()">Preview Order</button>
+      <button class="btn" id="placeBtn" onclick="placeOrder()" style="display:none;">Confirm &amp; Place Order</button>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+    let TOKEN = "";
+    let HISTORY = [];
+    let CURRENT_CONFIRMATION = null;
+
+    function addBubble(role, text, toolCalls = null) {
+      const welcome = document.getElementById("welcomeCard");
+      if (welcome) welcome.remove();
+
+      const feed = document.getElementById("chatFeed");
+      const wrap = document.createElement("div");
+      wrap.className = `msg ${role}`;
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = role === "user" ? "You" : "Genie";
+      wrap.appendChild(meta);
+
+      const body = document.createElement("div");
+      body.textContent = text;
+      wrap.appendChild(body);
+
+      if (toolCalls && toolCalls.length > 0) {
+        const det = document.createElement("details");
+        det.className = "trace";
+        const sum = document.createElement("summary");
+        sum.textContent = `View ${toolCalls.length} tool call${toolCalls.length > 1 ? 's' : ''}`;
+        det.appendChild(sum);
+
+        const pre = document.createElement("pre");
+        pre.textContent = JSON.stringify(toolCalls, null, 2);
+        det.appendChild(pre);
+        wrap.appendChild(det);
+      }
+
+      feed.appendChild(wrap);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function createSession() {
+      const diet = document.getElementById("diet").value;
+      const city = document.getElementById("city").value;
+      const rawAllergens = document.getElementById("allergens").value;
+      const allergens = rawAllergens.split(",").map(s => s.trim()).filter(Boolean);
+      const budget = parseInt(document.getElementById("budget").value || "500", 10);
+
+      try {
+        const res = await fetch(`${API}/api/eval/token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ diet, allergens, city, budget })
+        });
+        const data = await res.json();
+        TOKEN = data.token;
+        HISTORY = [];
+        CURRENT_CONFIRMATION = null;
+        document.getElementById("previewArea").innerHTML = "";
+        document.getElementById("placeBtn").style.display = "none";
+        document.getElementById("tokenBadge").style.display = "inline-block";
+        document.getElementById("tokenBadge").textContent = `${city} · ${diet}`;
+        addBubble("assistant", `Session ready! I'm set up for ${diet} dining in ${city} (budget ₹${budget}${allergens.length ? `, avoiding: ${allergens.join(', ')}` : ''}). What would you like to eat?`);
+        refreshCart();
+      } catch (e) {
+        alert("Could not connect to backend at http://127.0.0.1:8000. Is uvicorn running?");
+      }
+    }
+
+    async function sendQuick(text) {
+      document.getElementById("msgInput").value = text;
+      await sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+      if (!TOKEN) {
+        await createSession();
+        if (!TOKEN) return;
+      }
+
+      input.value = "";
+      addBubble("user", text);
+
+      const btn = document.getElementById("sendBtn");
+      btn.disabled = true;
+      btn.textContent = "Thinking…";
+
+      try {
+        const res = await fetch(`${API}/api/chat`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${TOKEN}`
+          },
+          body: JSON.stringify({ message: text, history: HISTORY })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          addBubble("assistant", `Error: ${data.detail || JSON.stringify(data)}`);
+        } else {
+          addBubble("assistant", data.reply, data.tool_calls || []);
+          speakText(data.reply);
+          HISTORY.push({ role: "user", content: text });
+          HISTORY.push({ role: "assistant", content: data.reply });
+          if (data.cart) renderCart(data.cart);
+        }
+      } catch (e) {
+        addBubble("assistant", "Connection error reaching /api/chat.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send";
+      }
+    }
+
+    function renderCart(cart) {
+      const container = document.getElementById("cartItems");
+      const totalEl = document.getElementById("cartTotal");
+      totalEl.textContent = `₹${cart.total_amount || 0}`;
+
+      if (!cart.items || cart.items.length === 0) {
+        container.innerHTML = `<div class="cart-empty">Your cart is empty.</div>`;
+        return;
+      }
+      container.innerHTML = cart.items.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-top">
+            <span>${item.quantity}× ${item.name}</span>
+            <span>₹${item.subtotal}</span>
+          </div>
+          <div class="cart-item-meta">${item.veg_type} · ₹${item.unit_price} each · ${item.dish_id}</div>
+        </div>
+      `).join("");
+    }
+
+    async function refreshCart() {
+      if (!TOKEN) return;
+      const res = await fetch(`${API}/api/cart`, {
+        headers: { "Authorization": `Bearer ${TOKEN}` }
+      });
+      if (res.ok) renderCart(await res.json());
+    }
+
+    async function previewOrder() {
+      if (!TOKEN) return alert("Start a session first!");
+      const res = await fetch(`${API}/api/orders/preview`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${TOKEN}` }
+      });
+      const data = await res.json();
+      const area = document.getElementById("previewArea");
+      if (!data.success) {
+        area.innerHTML = `<div class="preview-box" style="color:var(--danger);">${data.error}</div>`;
+        return;
+      }
+      CURRENT_CONFIRMATION = data;
+      area.innerHTML = `
+        <div class="preview-box">
+          <strong>Preview Ready</strong><br/>
+          ID: <code>${data.confirmation_id}</code><br/>
+          Total: <strong>₹${data.total_amount}</strong>
+          ${data.requires_high_value_confirmation ? '<br/><span style="color:var(--danger);">Above ₹2,000 — explicit confirmation required.</span>' : ''}
+        </div>
+      `;
+      document.getElementById("placeBtn").style.display = "block";
+    }
+
+    async function placeOrder() {
+      if (!CURRENT_CONFIRMATION) return;
+      const confirmHigh = CURRENT_CONFIRMATION.requires_high_value_confirmation
+        ? confirm(`This order is ₹${CURRENT_CONFIRMATION.total_amount} (above ₹2,000). Confirm placement?`)
+        : false;
+      if (CURRENT_CONFIRMATION.requires_high_value_confirmation && !confirmHigh) return;
+
+      const res = await fetch(`${API}/api/orders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${TOKEN}`
+        },
+        body: JSON.stringify({
+          confirmation_id: CURRENT_CONFIRMATION.confirmation_id,
+          confirm_high_value: confirmHigh
+        })
+      });
+      const data = await res.json();
+      const area = document.getElementById("previewArea");
+      if (!data.success) {
+        area.innerHTML = `<div class="preview-box" style="color:var(--danger);">${data.error}</div>`;
+        return;
+      }
+      area.innerHTML = `
+        <div class="order-success">
+          <strong>Order Placed!</strong><br/>
+          Order ID: <code>${data.order_id}</code><br/>
+          Status: ${data.status} · ETA: ${data.eta_minutes} mins
+        </div>
+      `;
+      document.getElementById("placeBtn").style.display = "none";
+      CURRENT_CONFIRMATION = null;
+      refreshCart();
+    }
+
+    // --- Bonus 3: Voice Ordering (Speech In & Out) ---
+    let voiceEnabled = true;
+    const micBtn = document.getElementById("mic-btn");
+    const voiceToggle = document.getElementById("voice-toggle");
+
+    if (voiceToggle) {
+      voiceToggle.addEventListener("click", () => {
+        voiceEnabled = !voiceEnabled;
+        voiceToggle.textContent = voiceEnabled ? "🔊 On" : "🔇 Off";
+        if (!voiceEnabled && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+    }
+
+    function speakText(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      const clean = text.replace(/[*_`#]/g, "").trim();
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "en-IN";
+      utter.rate = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (micBtn && SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-IN";
+      recognition.interimResults = false;
+
+      micBtn.addEventListener("click", () => {
+        micBtn.textContent = "Listening...";
+        recognition.start();
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById("msgInput");
+        if (input) input.value = transcript;
+        micBtn.textContent = "🎤";
+        sendMessage();
+      };
+
+      recognition.onerror = () => { micBtn.textContent = "🎤"; };
+      recognition.onend = () => { micBtn.textContent = "🎤"; };
+    } else if (micBtn) {
+      micBtn.style.display = "none";
+    }
+
+    let ACTIVE_GROUP_CODE = new URLSearchParams(window.location.search).get("group") || "";
+
+    async function createGroupOrder() {
+      const res = await fetch(`${API}/api/group/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ host_name: "Host" })
+      });
+      const data = await res.json();
+      ACTIVE_GROUP_CODE = data.code;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?group=${ACTIVE_GROUP_CODE}`;
+      window.history.replaceState({}, "", `?group=${ACTIVE_GROUP_CODE}`);
+      renderGroupOrder(data);
+      addBubble("assistant", `Group Order created! Share this link with friends so they can add items:\n${shareUrl}`);
+    }
+
+    async function loadGroupOrder() {
+      if (!ACTIVE_GROUP_CODE) return;
+      const res = await fetch(`${API}/api/group/${ACTIVE_GROUP_CODE}`);
+      if (res.ok) renderGroupOrder(await res.json());
+    }
+
+    function renderGroupOrder(group) {
+      document.getElementById("groupPanel").style.display = "block";
+      document.getElementById("groupCodeLabel").textContent = group.code;
+      document.getElementById("groupTotal").textContent = `₹${group.total_amount || 0}`;
+      const list = document.getElementById("groupItems");
+      if (!group.items || group.items.length === 0) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">No items yet. Share the link to invite friends!</div>`;
+        return;
+      }
+      list.innerHTML = group.items.map((item, idx) => `
+        <div class="cart-item" style="padding:8px 10px;">
+          <div class="cart-item-top" style="font-size:12px;">
+            <span>${item.quantity}× ${item.name}</span>
+            <span>₹${item.subtotal}</span>
+          </div>
+          <div class="cart-item-meta" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Added by ${item.member}</span>
+            <button type="button" onclick="removeGroupItem(${idx})" style="border:none; background:none; color:var(--danger); cursor:pointer; font-size:11px;">Remove</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function addGroupItem() {
+      if (!ACTIVE_GROUP_CODE) return;
+      const member_name = document.getElementById("grpMember").value.trim() || "Friend";
+      const dish_name = document.getElementById("grpDish").value.trim();
+      const price = parseInt(document.getElementById("grpPrice").value || "0", 10);
+      const quantity = parseInt(document.getElementById("grpQty").value || "1", 10);
+      if (!dish_name || price <= 0) return alert("Enter a dish name and price.");
+
+      const res = await fetch(`${API}/api/group/${ACTIVE_GROUP_CODE}/items`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ member_name, dish_name, price, quantity })
+      });
+      if (res.ok) {
+        document.getElementById("grpDish").value = "";
+        document.getElementById("grpPrice").value = "";
+        document.getElementById("grpQty").value = "1";
+        renderGroupOrder(await res.json());
+      }
+    }
+
+    async function removeGroupItem(idx) {
+      if (!ACTIVE_GROUP_CODE) return;
+      const res = await fetch(`${API}/api/group/${ACTIVE_GROUP_CODE}/items/${idx}`, { method: "DELETE" });
+      if (res.ok) renderGroupOrder(await res.json());
+    }
+
+    function copyGroupLink() {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?group=${ACTIVE_GROUP_CODE}`;
+      navigator.clipboard.writeText(shareUrl);
+      alert(`Copied group link:\n${shareUrl}`);
+    }
+
+    // Auto-open group panel if user opens a shared ?group=GRP-XXXXXX link
+    if (ACTIVE_GROUP_CODE) loadGroupOrder();
+
+  </script>
+</body>
+</html>
