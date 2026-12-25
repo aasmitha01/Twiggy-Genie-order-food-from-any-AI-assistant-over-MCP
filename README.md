@@ -8,26 +8,34 @@ Twiggy Genie is an AI-powered food-ordering assistant that lets users discover r
 - **Dietary & Allergen Safety (In Code):** Deterministically enforces vegetarian, Jain, and eggetarian diets, blocks allergen conflicts (peanuts, dairy, soy, etc.), rejects closed-restaurant orders, requires re-confirmation above ₹2,000, handles unavailable menu items, and resists prompt injection embedded in restaurant descriptions.
 - **Confirmation-Gated Checkout:** Requires `preview_order` to generate a unique, unexpired `CONF-XXXXXXXX` confirmation ID before `place_order` can execute.
 - **Isolated Multi-User Support:** Secures every user session with Bearer tokens (`twg_...`) issued through `POST /api/eval/token`, keeping carts, previews, and orders strictly isolated per user.
-- **Bean & Bloom Frontend:** Custom nature-inspired web UI (cream, forest green, caramel) with live cart updates, session controls, and expandable tool-call traces.
+- **Bean & Bloom Frontend:** Custom nature-inspired web UI (cream, forest green, caramel) with live cart updates, session controls, clean plain-text replies, and expandable tool-call traces.
+
+## Bonus Features
+- **Hinglish Support:** Automatically detects Hinglish (Hindi in Latin script) and responds naturally while keeping dish names, prices (`₹`), allergens, and `CONF-...` IDs exact.
+- **Time-of-Day & Weather-Aware Suggestions:** Uses `backend/app/context_helper.py` with IST time and the free Open-Meteo API to suggest meal-appropriate and weather-matched dishes without overriding diet or allergen guardrails.
+- **Voice Ordering (Speech In & Out):** Hands-free ordering via the browser's Web Speech API (`SpeechRecognition` mic input + `speechSynthesis` voice replies with a toggle button).
+- **Group Orders (Shared Link):** Create a shared `GRP-XXXXXX` link (`POST /api/group/create`) so friends opening `?group=GRP-XXXXXX` can add/remove their own items into a shared group cart with live total calculation.
 
 ## Project Architecture
 ```text
 twiggy-genie/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py          # FastAPI app, REST APIs, and FastMCP mount (/mcp)
-│   │   ├── agent.py         # Gemini agent loop, retries, and tool dispatch
-│   │   ├── mcp_server.py    # 8 typed MCP tools over Streamable HTTP
-│   │   ├── services.py      # Ordering logic, ETA, lifecycle & safety guardrails
-│   │   ├── models.py        # SQLAlchemy ORM database models
-│   │   └── database.py      # SQLite connection and session handling
+│   │   ├── main.py            # FastAPI app, REST APIs, group router, and FastMCP mount (/mcp)
+│   │   ├── agent.py           # Gemini agent loop, Hinglish/context prompts, retries & tool dispatch
+│   │   ├── context_helper.py  # IST time-of-day and Open-Meteo live weather context
+│   │   ├── group_orders.py    # Shared-link group order API (/api/group/*)
+│   │   ├── mcp_server.py      # 8 typed MCP tools over Streamable HTTP
+│   │   ├── services.py        # Ordering logic, ETA, lifecycle & safety guardrails
+│   │   ├── models.py          # SQLAlchemy ORM database models
+│   │   └── database.py        # SQLite connection and session handling
 │   └── requirements.txt
-├── data/                    # Seed dataset (120 restaurants, 3,000 dishes, 40 intents)
+├── data/                      # Seed dataset (120 restaurants, 3,000 dishes, 40 intents)
 ├── evals/
-│   ├── run_evals.py         # End-to-end evaluation harness across 25 user intents
-│   └── eval_results.json    # Saved evaluation traces and benchmark metrics
-├── frontend/                # Bean & Bloom web interface
-├── .env.example             # Environment variable template (no secrets)
+│   ├── run_evals.py           # End-to-end evaluation harness across 25 user intents
+│   └── eval_results.json      # Saved evaluation traces and benchmark metrics
+├── frontend/                  # Bean & Bloom web interface (with Voice & Group Orders UI)
+├── .env.example               # Environment variable template (no secrets)
 ├── .gitignore
-├── ARCHITECTURE.md          # System diagram, data model, and design trade-offs
+├── ARCHITECTURE.md            # System diagram, data model, and design trade-offs
 └── README.md
