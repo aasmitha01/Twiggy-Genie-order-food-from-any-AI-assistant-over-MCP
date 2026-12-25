@@ -282,6 +282,21 @@
       color: var(--text-muted);
       margin-bottom: 16px;
     }
+    .field {
+     display: flex;
+     flex-direction: column;
+     gap: 2px;
+    }
+
+.field label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #5c5b52;
+  padding-left: 8px;
+}
+
 
     .cart-items {
       flex: 1;
@@ -367,27 +382,44 @@
         </div>
       </div>
 
-      <div class="profile-bar">
-        <select id="diet" class="pill-select" title="Diet">
-          <option value="veg">Veg</option>
-          <option value="jain">Jain</option>
-          <option value="eggetarian">Eggetarian</option>
-          <option value="nonveg">Non-Veg</option>
-        </select>
-        <select id="city" class="pill-select" title="City">
-          <option value="Bengaluru">Bengaluru</option>
-          <option value="Mumbai">Mumbai</option>
-          <option value="Delhi">Delhi</option>
-          <option value="Hyderabad">Hyderabad</option>
-          <option value="Chennai">Chennai</option>
-          <option value="Pune">Pune</option>
-        </select>
-        <input id="allergens" class="pill-input" placeholder="peanut" title="Comma-separated allergens" value="peanut" />
-        <input id="budget" class="pill-input" type="number" style="width:74px" value="500" title="Budget ₹" />
-        <button class="btn" onclick="createSession()">Start Session</button>
-        <button class="btn btn-outline" type="button" onclick="createGroupOrder()">Group Order</button>
-        <span id="tokenBadge" class="token-badge" style="display:none;">Connected</span>
-      </div>
+      <div class="profile-bar" style="align-items:flex-end;">
+  <div class="field">
+    <label for="diet">Diet</label>
+    <select id="diet" class="pill-select" title="Diet">
+      <option value="veg">Veg</option>
+      <option value="jain">Jain</option>
+      <option value="eggetarian">Eggetarian</option>
+      <option value="nonveg">Non-Veg</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="city">City</label>
+    <select id="city" class="pill-select" title="City">
+      <option value="Bengaluru">Bengaluru</option>
+      <option value="Mumbai">Mumbai</option>
+      <option value="Delhi">Delhi</option>
+      <option value="Hyderabad">Hyderabad</option>
+      <option value="Chennai">Chennai</option>
+      <option value="Pune">Pune</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="allergens">Avoid Allergens</label>
+    <input id="allergens" class="pill-input" placeholder="peanut" title="Comma-separated allergens" value="peanut" />
+  </div>
+
+  <div class="field">
+    <label for="budget">Budget (₹)</label>
+    <input id="budget" class="pill-input" type="number" style="width:74px" value="500" title="Budget ₹" />
+  </div>
+
+  <button class="btn" onclick="createSession()">Start Session</button>
+  <button class="btn btn-outline" type="button" onclick="createGroupOrder()">Group Order</button>
+  <span id="tokenBadge" class="token-badge" style="display:none;">Connected</span>
+</div>
+
     </div>
 
     <div class="chat-scroll" id="chatFeed">
